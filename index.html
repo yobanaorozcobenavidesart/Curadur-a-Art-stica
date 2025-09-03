@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Curaduría Artística</title>
+  <style>
+    :root{
+      --bg:#000000;
+      --gold:#d4af37;
+      --white:#ffffff;
+      --muted:#bfbfbf;
+      --card:#0b0b0b;
+      --glass: rgba(255,255,255,0.03);
+      --shadow: 0 6px 20px rgba(0,0,0,0.6);
+      --glow: 0 0 18px rgba(212,175,55,0.35);
+      --accent-glow: 0 0 30px rgba(212,175,55,0.18);
+      font-family: 'Times New Roman', serif;
+    }
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--white);}
+    .container{max-width:1100px;margin:28px auto;padding:28px;box-sizing:border-box}
+    header{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+    .logo{width:78px;height:78px;background:linear-gradient(135deg,#111,#000);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+    .logo img{max-width:100%;max-height:100%;object-fit:contain}
+    h1{font-size:1.8rem;margin:0;color:var(--gold);text-shadow:var(--glow)}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;margin-bottom:18px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,0.03)}
+
+    label{display:block;font-size:0.9rem;margin-bottom:6px;color:var(--muted)}
+    input[type=text], textarea, .editable{width:100%;padding:10px;border-radius:8px;background:var(--card);border:1px solid rgba(255,255,255,0.03);color:var(--white);box-sizing:border-box}
+    textarea{min-height:90px;resize:vertical}
+    .row{display:flex;gap:12px}
+    .small{width:120px}
+    .muted{color:var(--muted);font-size:0.9rem}
+
+    .section-title{color:var(--gold);font-weight:600;margin:0 0 8px 0}
+    .mini{font-size:0.9rem;color:var(--muted)}
+
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    button{background:transparent;border:1px solid rgba(212,175,55,0.18);padding:10px 14px;border-radius:10px;color:var(--gold);cursor:pointer;box-shadow:var(--accent-glow);backdrop-filter:blur(4px)}
+    .btn-primary{background:linear-gradient(90deg, rgba(212,175,55,0.09), rgba(212,175,55,0.03));border:1px solid rgba(212,175,55,0.35);box-shadow:var(--glow)}
+    button:hover{transform:translateY(-2px);}
+    .glow{position:relative;overflow:visible}
+    .glow::after{content:'';position:absolute;inset:-6px;border-radius:12px;filter:blur(8px);opacity:0;transition:opacity .25s;box-shadow:0 0 20px rgba(212,175,55,0.18);}
+    .glow:hover::after{opacity:1}
+
+    .hidden{display:none}
+
+    footer{margin-top:30px;color:var(--muted);font-size:0.9rem;text-align:center;border-top:1px solid rgba(255,255,255,0.05);padding-top:15px}
+    
+    /* Nuevos estilos para imágenes */
+    .obra-container {margin-bottom: 20px; padding: 15px; background: var(--card); border-radius: 8px;}
+    .obra-header {display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;}
+    .obra-title {font-weight: bold; color: var(--gold);}
+    .remove-obra {background: #ff4d4d; color: white; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer;}
+    .obra-content {display: flex; gap: 15px;}
+    .image-upload {display: flex; flex-direction: column; align-items: center;}
+    .image-preview {width: 120px; height: 120px; border: 2px dashed var(--muted); border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; overflow: hidden;}
+    .image-preview img {max-width: 100%; max-height: 100%; object-fit: contain;}
+    .upload-btn {background: var(--gold); color: black; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;}
+    .obra-details {flex: 1;}
+    .add-obra-btn {background: var(--gold); color: black; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; margin-top: 10px; font-weight: bold;}
+    .obra-counter {text-align: center; margin: 10px 0; color: var(--muted); font-style: italic;}
+
+    @media print{
+      body{background:#fff;color:#000}
+      .container{max-width:100%;padding:0}
+      .card{box-shadow:none;border:none;background:transparent}
+      button, .controls, .image-upload, .add-obra-btn, .remove-obra{display:none}
+      .obra-content {flex-direction: column;}
+      .image-preview {width: 100%; height: auto; margin-bottom: 15px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo"><img src="https://i.postimg.cc/6QcYQ2tZ/125abed7-7029-472d-974c-2e6d5e5a6ab6-removebg-preview-2.png" alt="logo"></div>
+      <div>
+        <h1>Curaduría Artística</h1>
+        <p class="lead">los estudiantes asumen el rol de curadores para elegir, organizar y presentar obras.</p>
+      </div>
+      
+    </header>
+
+    <div class="controls">
+      <button id="btn-primary" class="glow btn-primary" onclick="showSection('basic')">Primaria</button>
+      <button id="btn-full" class="glow" onclick="showSection('full')">Bachillerato</button>
+      <button class="glow" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+
+    <!-- Basic template -->
+    <section id="basic" class="card">
+      <h2 class="section-title">Ficha Curatorial — Versión básica (Primaria)</h2>
+      <p class="mini">Plantilla pensada para niños: campos claros y editables directamente en la página.</p>
+      
+      <div class="field">
+        <label>Título de la exposición o mini-montaje</label>
+        <div class="editable" contenteditable="true">(Escribe el título aquí)</div>
+      </div>
+      
+      <div class="field">
+        <label>Tema central (identidad, emociones, naturaleza, memoria, etc.)</label>
+        <div class="editable" contenteditable="true">(Escribe el tema)</div>
+      </div>
+      
+      <h3 class="section-title">Obras seleccionadas (3-7 obras)</h3>
+      <p class="mini">Agrega entre 3 y 7 obras con su imagen e información</p>
+      
+      <div id="obras-basic">
+        <!-- Las obras se agregarán aquí dinámicamente -->
+      </div>
+      
+      <div class="obra-counter" id="contador-basic">0 de 7 obras agregadas</div>
+      <button class="add-obra-btn" onclick="agregarObra('basic')">+ Agregar otra obra</button>
+      
+      <div class="field">
+        <label>Justificación curatorial (¿por qué seleccionamos estas obras?)</label>
+        <div class="editable" contenteditable="true">(2–3 frases sencillas)</div>
+      </div>
+      
+      <div class="field">
+        <label>Texto curatorial (breve explicación para el público, 5–6 líneas)</label>
+        <div class="editable" contenteditable="true">(Breve explicación para el público)</div>
+      </div>
+      
+      <div class="field">
+        <label>Montaje simbólico (cómo y por qué organizamos las obras)</label>
+        <div class="editable" contenteditable="true">(Cómo organizamos las obras)</div>
+      </div>
+      
+      <div class="row">
+        <div style="flex:1">
+          <label>Integrantes del grupo</label>
+          <div class="editable" contenteditable="true">Nombre 1, Nombre 2</div>
+        </div>
+        <div class="small">
+          <label>Fecha</label>
+          <input type="text" placeholder="dd/mm/aaaa"/>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full template -->
+    <section id="full" class="card hidden">
+      <h2 class="section-title">Ficha Curatorial — Versión completa (Bachillerato)</h2>
+      <p class="mini">Más campos, pensada para bachillerato.</p>
+      
+      <div class="field">
+        <label>Datos generales de la exposición / mini-montaje</label>
+        <div class="editable" contenteditable="true">
+          Título de la exposición: _________________________<br>
+          Tema / eje curatorial (identidad, emociones, naturaleza, memoria, etc.): _________________________<br>
+          Objetivo curatorial (qué quiere provocar en el público): _________________________<br>
+          Curador/a(es) (equipo): _________________________<br>
+          Curso / institución: _________________________<br>
+          Lugar de exhibición (aula, pasillo, plataforma digital): _________________________<br>
+          Fecha de exhibición: _________________________
+        </div>
+      </div>
+      
+      <h3 class="section-title">Obras seleccionadas (3-7 obras)</h3>
+      <p class="mini">Agrega entre 3 y 7 obras con su imagen e información detallada</p>
+      
+      <div id="obras-full">
+        <!-- Las obras se agregarán aquí dinámicamente -->
+      </div>
+      
+      <div class="obra-counter" id="contador-full">0 de 7 obras agregadas</div>
+      <button class="add-obra-btn" onclick="agregarObra('full')">+ Agregar otra obra</button>
+      
+      <div class="field">
+        <label>Narrativa curatorial (para el conjunto de obras)</label>
+        <div class="editable" contenteditable="true">
+          Justificación curatorial (¿por qué estas obras y cómo dialogan con el tema?):<br><br>
+          ________________________________________________<br>
+          ________________________________________________<br><br>
+          Texto curatorial para el público (5–8 líneas, claro y atractivo):<br><br>
+          ________________________________________________<br>
+          ________________________________________________
+        </div>
+      </div>
+      
+      <div class="field">
+        <label>Montaje y señalética</label>
+        <div class="editable" contenteditable="true">
+          Plano / disposición (esquema simple): _________________________<br>
+          Iluminación / sonido (intensidad, focos, silencio, música): _________________________<br>
+          Cartelas de sala (formato sugerido):<br>
+          Autor/a, Título, Año, Técnica, Dimensiones. Colección/Crédito.
+        </div>
+      </div>
+      
+      <div class="field">
+        <label>Mediación, inclusión y accesibilidad</label>
+        <div class="editable" contenteditable="true">
+          Público objetivo (a quién va dirigida): _________________________<br>
+          Estrategias de mediación (visita guiada, preguntas detonantes, juego, taller breve): _________________________<br>
+          Accesibilidad (lectura fácil, audio-descripción, lengua de señas, elementos táctiles): _________________________
+        </div>
+      </div>
+      
+      <div class="field">
+        <label>Comunicación y transmedia (opcional)</label>
+        <div class="editable" contenteditable="true">
+          Mensaje clave / hashtag: _________________________<br>
+          Código QR / enlace a contenido ampliado (audio, video, podcast): _________________________
+        </div>
+      </div>
+      
+      <div class="row">
+        <div style="flex:1" class="field">
+          <label>Integrantes del grupo (roles si los hay)</label>
+          <div class="editable" contenteditable="true">1. _________________________ 2. _________________________ 3. _________________________</div>
+        </div>
+        <div class="small">
+          <label>Fecha</label>
+          <input type="text" placeholder="dd/mm/aaaa"/>
+        </div>
+      </div>
+    </section>
+
+    <footer class="muted">
+      <p><strong>Aprendizaje Basado en la Curaduría Artística</strong></p>
+      <p>Yobana Orozco Benavides – Metodologías activas en la educación artística</p>
+    </footer>
+  </div>
+
+  <script>
+    // Contadores de obras
+    let contadorObrasBasic = 0;
+    let contadorObrasFull = 0;
+    
+    function showSection(id){
+      // Ocultar todas las secciones
+      document.getElementById('basic').classList.add('hidden');
+      document.getElementById('full').classList.add('hidden');
+      
+      // Mostrar la sección seleccionada
+      document.getElementById(id).classList.remove('hidden');
+      
+      // Actualizar botones activos
+      if (id === 'basic') {
+        document.getElementById('btn-primary').classList.add('btn-primary');
+        document.getElementById('btn-full').classList.remove('btn-primary');
+      } else {
+        document.getElementById('btn-full').classList.add('btn-primary');
+        document.getElementById('btn-primary').classList.remove('btn-primary');
+      }
+    }
+    
+    // Función para agregar una nueva obra
+    function agregarObra(tipo) {
+      const contador = tipo === 'basic' ? contadorObrasBasic : contadorObrasFull;
+      
+      // Validar máximo de obras
+      if (contador >= 7) {
+        alert('Máximo 7 obras permitidas');
+        return;
+      }
+      
+      // Incrementar contador
+      if (tipo === 'basic') {
+        contadorObrasBasic++;
+      } else {
+        contadorObrasFull++;
+      }
+      
+      // Crear el HTML de la nueva obra
+      const obraHTML = `
+        <div class="obra-container" id="obra-${tipo}-${contador}">
+          <div class="obra-header">
+            <div class="obra-title">Obra ${contador + 1}</div>
+            <button class="remove-obra" onclick="eliminarObra('${tipo}', ${contador})">Eliminar</button>
+          </div>
+          <div class="obra-content">
+            <div class="image-upload">
+              <div class="image-preview" id="preview-${tipo}-${contador}">
+                <span style="color: var(--muted); font-size: 0.8rem;">Sin imagen</span>
+              </div>
+              <label class="upload-btn">
+                Subir imagen
+                <input type="file" accept="image/*" style="display: none;" onchange="previewImage(this, '${tipo}', ${contador})">
+              </label>
+            </div>
+            <div class="obra-details">
+              ${tipo === 'full' ? `
+                <label>Título de la obra</label>
+                <input type="text" placeholder="Título de la obra">
+                
+                <label>Autor/a(es)</label>
+                <input type="text" placeholder="Nombre del autor">
+                
+                <label>Año / fecha de creación</label>
+                <input type="text" placeholder="Año de creación">
+                
+                <label>Técnica / medios</label>
+                <input type="text" placeholder="Técnica utilizada">
+                
+                <label>Descripción breve (2–3 líneas)</label>
+                <textarea placeholder="Descripción de la obra"></textarea>
+              ` : `
+                <label>Información de la obra</label>
+                <textarea placeholder="Título, autor y descripción breve"></textarea>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Agregar la obra al contenedor correspondiente
+      document.getElementById(`obras-${tipo}`).insertAdjacentHTML('beforeend', obraHTML);
+      
+      // Actualizar contador
+      actualizarContador(tipo);
+    }
+    
+    // Función para eliminar una obra
+    function eliminarObra(tipo, id) {
+      const obra = document.getElementById(`obra-${tipo}-${id}`);
+      if (obra) {
+        obra.remove();
+        
+        // Decrementar contador
+        if (tipo === 'basic') {
+          contadorObrasBasic--;
+        } else {
+          contadorObrasFull--;
+        }
+        
+        // Actualizar contador
+        actualizarContador(tipo);
+      }
+    }
+    
+    // Función para actualizar el contador de obras
+    function actualizarContador(tipo) {
+      const contador = tipo === 'basic' ? contadorObrasBasic : contadorObrasFull;
+      const elemento = document.getElementById(`contador-${tipo}`);
+      
+      if (elemento) {
+        elemento.textContent = `${contador} de 7 obras agregadas`;
+        
+        // Cambiar color si hay menos de 3 obras
+        if (contador < 3) {
+          elemento.style.color = '#ff6b6b';
+        } else {
+          elemento.style.color = 'var(--muted)';
+        }
+      }
+    }
+    
+    // Función para previsualizar la imagen
+    function previewImage(input, tipo, id) {
+      const preview = document.getElementById(`preview-${tipo}-${id}`);
+      
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+          preview.innerHTML = `<img src="${e.target.result}" alt="Vista previa">`;
+        }
+        
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+    
+    // Inicializar con 3 obras por defecto
+    window.onload = function() {
+      for (let i = 0; i < 3; i++) {
+        agregarObra('basic');
+        agregarObra('full');
+      }
+    };
+  </script>
+</body>
+</html>
